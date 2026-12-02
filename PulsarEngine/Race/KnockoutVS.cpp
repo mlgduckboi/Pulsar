@@ -30,17 +30,20 @@ int totalLaps = graceLaps + ((12 / numKOs) * lapsPerKO);
 bool isKOmode = false;
 bool isSupersonic = false;
 bool isNukes = false;
+float rampup = 0.0f;
 
 void DetectKOMode() {
     RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
-    Mode mode = static_cast<Mode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_SCROLL_MODE));
+    ESettingsMode mode = static_cast<ESettingsMode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_E), Pulsar::SETTING_E_SCROLL_MODE));
     if (settings.gamemode == MODE_VS_RACE) 
     {
-        isKOmode = (mode == MODE_KO);
-        isSupersonic = (mode == MODE_SUPERSONIC);
-        isNukes = (mode == MODE_NUKES);
+        isKOmode = (mode == E_MODE_KO_VS);
+        isSupersonic = (mode == E_MODE_SSS);
+        isNukes = (mode == E_MODE_BBB);
     }
-
+    ESettingsCcIncrease cc = static_cast<ESettingsCcIncrease>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_E), Pulsar::SETTING_E_SCROLL_CC_INCREASE));
+    float increase[] = {0, .002, .01, .02, .05, .1, .2};
+    rampup = increase[cc];
 }
 RaceLoadHook detectKOmode(DetectKOMode);
 
@@ -81,7 +84,7 @@ void RampUpSpeed(RaceinfoPlayer &raceInfoPlayer) {
     Kart::Movement* movement = Kart::Manager::sInstance->players[raceInfoPlayer.id]->pointers.kartMovement;
     if (raceInfoPlayer.currentLap > 0) {
         float factor = movement->speedMultiplier;
-        movement->speedMultiplier += 0.5;
+        movement->speedMultiplier += rampup;
         factor = movement->speedMultiplier / factor;
         movement->baseSpeed *= factor;
         ApplyNewFactorToPlayer(stats, factor);
@@ -96,7 +99,7 @@ void RampUpSpeed(RaceinfoPlayer &raceInfoPlayer) {
 
 void EndLapHook(RaceinfoPlayer raceInfoPlayer) {
     OS::Report("super? %d\n", isSupersonic);
-    if (isSupersonic) RampUpSpeed(raceInfoPlayer);
+    RampUpSpeed(raceInfoPlayer);
     //OS::Report("finished lap %d in place %d, with completion %f\n", raceInfoPlayer.currentLap, raceInfoPlayer.position, raceInfoPlayer.raceCompletion);
     //Mode mode = static_cast<Mode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_SCROLL_MODE));
     if (isKOmode && ((raceInfoPlayer.currentLap - graceLaps) % lapsPerKO == 0) && (raceInfoPlayer.position > (12 - ((raceInfoPlayer.currentLap - graceLaps) / lapsPerKO) * numKOs))) {

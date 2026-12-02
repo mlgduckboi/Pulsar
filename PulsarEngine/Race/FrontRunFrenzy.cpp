@@ -40,9 +40,9 @@ void ResetScores() {
         times[i] =  0;
     }
     RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
-    Mode mode = static_cast<Mode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_SCROLL_MODE));
-    Pulsar::Race::isFrontrunFrenzy = (settings.gamemode == MODE_VS_RACE && mode == MODE_FR_FRENZY);
-    Pulsar::Race::isHotPotato = (settings.gamemode == MODE_VS_RACE && mode == MODE_HOT_POTATO);
+    ESettingsMode mode = static_cast<ESettingsMode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_E), Pulsar::SETTING_E_SCROLL_MODE));
+    Pulsar::Race::isFrontrunFrenzy = (settings.gamemode == MODE_VS_RACE && mode == E_MODE_FRF);
+    Pulsar::Race::isHotPotato = false; //(settings.gamemode == MODE_VS_RACE && mode == E_MODE_HOT_POTATO);
     currentHotPotato = -1;
     hotPotatoTimer = 0;
     survivorsLeft = 12;

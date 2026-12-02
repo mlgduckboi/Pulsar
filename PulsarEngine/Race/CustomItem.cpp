@@ -74,7 +74,9 @@ enum CustomItemId {
     MOUSE              = 0x39, // done
     WISHING_WILLOW     = 0x3A,
     MAILROOM           = 0x3B,
-    CELCIUS            = 0x3C, 
+    GOLDEN_MAILROOM    = 0x3C,
+    CELCIUS            = 0x3D,
+    PLASTIC_BAG        = 0x3E,
 };
 
 static u32 oilTimer = 0;
@@ -135,20 +137,20 @@ static void UpdateTimers() {
         lastPress[i]++;
         //Item::Manager::sInstance->players[i].roulette.SetUnkItem(THUNDER_CLOUD);
         Item::Player* player = &(Item::Manager::sInstance->players[i]);
-        Item::PlayerInventory& inventory = player->inventory;
-        if (inventory.currentItemId == 0x29 && inventory.currentItemCount > 1
+        Item::PlayerInventory& pinventory = player->inventory;
+        if (pinventory.currentItemId == 0x29 && pinventory.currentItemCount > 1
             && (player->pointers->kartStatus->bitfield2 & 0x8000000) == 0) {
-            inventory.currentItemCount = 1;
-            inventory.currentItemId = static_cast<ItemId>(0x23);
+            pinventory.currentItemCount = 1;
+            pinventory.currentItemId = static_cast<ItemId>(0x23);
         }
-        if (inventory.currentItemId == ITEM_NONE) {
-            FillInvWithNextItem(&inventory);
+        if (pinventory.currentItemId == ITEM_NONE && inventory[i][0] != ITEM_NONE && pinventory.loseDelayDueToDmg == 0) {
+            FillInvWithNextItem(&pinventory);
         }
 
-        if (inventory.currentItemId == 0x2c || inventory.currentItemId == 0x2d) {
-            if (inventory.goldenTimer > 0) {
-                inventory.goldenTimer--;
-                if (inventory.goldenTimer == 0) inventory.ClearAll();
+        if (pinventory.currentItemId == 0x2c || pinventory.currentItemId == 0x2d) {
+            if (pinventory.goldenTimer > 0) {
+                pinventory.goldenTimer--;
+                if (pinventory.goldenTimer == 0) pinventory.ClearAll();
             }
         }
         if (oilTimer == 1) {
@@ -265,14 +267,14 @@ Input::ControllerHolder& GetControllerHolder(Kart::Link *link) {
     }
     //pid != driftUser && 
     if (driftTimer > 0) {
-        OS::Report("applying drift\n");
+        //OS::Report("applying drift\n");
         Input::State& state = ch->inputStates[0];
         state.quantisedStickX += drift[pid*2];
         state.quantisedStickY += drift[pid*2 + 1];
         state.stick.x += convert[drift[pid*2] + 3];
         state.stick.z += convert[drift[pid*2 + 1] + 3];
         // TODO: make it affect state.stick
-        OS::Report("%d %d\n", drift[pid*2], drift[pid*2 + 1]);
+        //OS::Report("%d %d\n", drift[pid*2], drift[pid*2 + 1]);
         driftedThisTick[pid] = true;
     }
     return *ch;
@@ -328,12 +330,12 @@ void notDragged(Item::Player& ip) {
 
 // taken from brawlbox vp
 static void ChangeItemBehaviour(){
-    NoDrag nodrag = static_cast<NoDrag>(
+    ItemSettingsNoDragging nodrag = static_cast<ItemSettingsNoDragging>(
         Pulsar::Settings::Mgr::Get().GetUserSettingValue(
             static_cast<Pulsar::Settings::UserType>(
-                Pulsar::Settings::SETTINGSTYPE_TEST
+                Pulsar::Settings::SETTINGSTYPE_ITEM
             ), 
-            Pulsar::SETTINGTEST_RADIO_NODRAG
+            Pulsar::SETTING_ITEM_RADIO_NO_DRAGGING
         )
     );
     Item::Behavior *table = Item::Behavior::behaviourTable;
@@ -367,7 +369,7 @@ static void ChangeItemBehaviour(){
 
         //table[TRIPLE_GREEN_SHELL].objId = OBJ_BLUE_SHELL;
         //table[TRIPLE_RED_SHELL].objId = OBJ_BLUE_SHELL;
-    } else if (nodrag == NODRAG_ENABLED) {
+    } else if (nodrag == ITEM_NO_DRAGGING_ENABLED) {
         table[RED_SHELL].useFunction = &notDragged;
         table[GREEN_SHELL].useFunction = &notDragged;
         table[BANANA].useFunction = &notDragged;
@@ -378,17 +380,25 @@ kmBranch(0x807bd1cc, ChangeItemBehaviour);
 
 ItemId DecideItem(Item::ItemSlotData* itemSlotData, u16 itemBoxType, u8 position, bool isHuman, bool hasTripleItem, Item::Player* itemHolderPlayer) {
     // 0x18 - 0x30?
-    if (itemHolderPlayer->GetPlayerIdx() == 0) {
-        return static_cast<ItemId>(CRIMELORD);
-    }
+    /*if (itemHolderPlayer->GetPlayerIdx() == 0) {
+        Random* random = DriverMgr::GetRaceinfoRandom();
+        s32 rnd = random->NextLimited(2);
+        ItemId item;
+        if (rnd == 0) {
+            item = static_cast<ItemId>(MAILROOM);
+        } else if (rnd == 1) {
+            item = static_cast<ItemId>(GOLDEN_MAILROOM);
+        }
+        return static_cast<ItemId>(COMMUNIST);
+    }*/
     Raceinfo* ri = Raceinfo::sInstance;
     u8 idxLast = 11;
     if (Pulsar::Race::isKOmode) {
         RaceinfoPlayer* rip = ri->players[itemHolderPlayer->id];
         idxLast -= (int((rip->currentLap - (graceLaps + 1)) / lapsPerKO) * numKOs);
     }
-    RelItem relitem = static_cast<RelItem>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_RADIO_RELITEM));
-    if (relitem == RELITEM_ENABLED) { // TODO: make distance based item placement a setting
+    ItemSettingsRelativeItems relitem = static_cast<ItemSettingsRelativeItems>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_ITEM), Pulsar::SETTING_ITEM_RADIO_RELATIVE_ITEMS));
+    if (relitem == ITEM_RELATIVE_ITEMS_ENABLED) { // TODO: make distance based item placement a setting
         u8 pidFirst = ri->playerIdInEachPosition[0];
         u8 pidLast = ri->playerIdInEachPosition[idxLast];
         float distFromFirstToLast = ri->players[pidFirst]->raceCompletion - ri->players[pidLast]->raceCompletion;
@@ -416,8 +426,8 @@ ItemId DecideItem(Item::ItemSlotData* itemSlotData, u16 itemBoxType, u8 position
         }
     }
 
-    CustomItem customItem = static_cast<CustomItem>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_RADIO_CUSTOMITEM));
-    if (!isFrontrunFrenzy && customItem == CUSTOMITEM_ENABLED) {
+    ItemSettingsCustomItems customItem = static_cast<ItemSettingsCustomItems>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_ITEM), Pulsar::SETTING_ITEM_RADIO_CUSTOM_ITEMS));
+    if (!isFrontrunFrenzy && customItem == ITEM_CUSTOM_ITEMS_ENABLED) {
         Random* random = DriverMgr::GetRaceinfoRandom();
         //s32 chance = 20 + ((position - 1) * 2); //20-45%
         //if (!isHuman) chance = 7; //1-2.25% for bots
@@ -441,11 +451,13 @@ ItemId DecideItem(Item::ItemSlotData* itemSlotData, u16 itemBoxType, u8 position
                 if (itemId >= DEATHNOTE_ULTIMATE) { // skip ult death note
                     itemId++;
                 }
-                if ((backwardsBTimer + worldTimer + frogTimer + oilTimer + driftTimer > 0) 
+                if ((backwardsBTimer + worldTimer + frogTimer + oilTimer + driftTimer + mouseTimer > 0) 
                 && (itemId == WORLD || 
                     itemId == FORG || 
                     itemId == BACKWARDS_B || 
-                    itemId == BABY_OIL)) isValid = false;
+                    itemId == BABY_OIL || 
+                    itemId == MOUSE ||
+                    itemId == JOYCON)) isValid = false;
             }
             if (itemId == NUKE_REVERSE && position > 8) itemId = NUKE_BUTTON;
             else if (itemId == NUKE_BUTTON && position < 5) itemId = NUKE_REVERSE;
@@ -541,7 +553,7 @@ kmBranch(0x807bc978, CustomItemCount);
 
 
 void loseItemOnDmg(Item::PlayerInventory* pi) {
-    OS::Report("dmg lose item called! %d\n", pi->currentItemId);
+    OS::Report("dmg lose item called! cur %d count %d id %d\n", pi->currentItemId, pi->currentItemCount, pi->itemPlayer->id);
     if (isNukes) {
         if (pi->currentItemCount > 7) {
             pi->currentItemCount = 3;
@@ -778,12 +790,12 @@ void UseGoldenBanana(Item::PlayerObj& po) {
 
 void UseUltracut(Item::PlayerObj& po, u32 laps) {
     RaceinfoPlayer* player = Raceinfo::sInstance->players[po.pointers->values->playerIdx];
-    for (u32 i = 0; i < laps; ++i) {
-        player->EndLap();
-        if (player->currentLap >= player->maxLap) {
-            break;
-        }
+    u8 totalLaps = Racedata::sInstance->racesScenario.settings.lapCount;
+    player->currentLap += laps - 1;
+    if (player->currentLap >= totalLaps) {
+        player->currentLap = totalLaps;
     }
+    player->EndLap();
 }
 
 void UseBoomShroom(Item::PlayerObj& po) {
@@ -866,7 +878,69 @@ void UseMouse(Item::PlayerObj& po) {
     mouseUser = po.GetPlayerIdx();
 }
 
+void UseMailroom(Item::PlayerObj& po, u8 itemCount) {
+    u8 pid = po.GetPlayerIdx();
+    int curInvSlot = 0;
+    while (curInvSlot < 11 && inventory[pid][curInvSlot] != ITEM_NONE) {
+        curInvSlot++;
+    }
+    for (int i = 0; i < itemCount; i++) {
+        if (curInvSlot > 10) break;
+        u8 itemId;
+        Random* random = DriverMgr::GetRaceinfoRandom();
+        if (!po.IsCPU() && random->NextLimited(100) < 50) {
+            // custom item distr logic
+            bool isValid = false;
+            while (!isValid) {
+                isValid = true;
+                itemId = 0x21 + (random->NextLimited(60) / 4); // 0x21–0x2f, 0x23 is skipped
+                if (itemId >= DEATHNOTE_ULTIMATE) { // skip ult death note
+                    itemId++;
+                }
+                if ((backwardsBTimer + worldTimer + frogTimer + oilTimer + driftTimer + mouseTimer > 0) 
+                && (itemId == WORLD || 
+                    itemId == FORG || 
+                    itemId == BACKWARDS_B || 
+                    itemId == BABY_OIL || 
+                    itemId == MOUSE ||
+                    itemId == JOYCON)) isValid = false;
+            }
+        } else {
+            itemId = random->NextLimited(0x13);
+        }
+        inventory[pid][curInvSlot] = itemId;
+        curInvSlot++;
+    }
+}
 
+void UseCommunist(Item::PlayerObj& po) {
+    u8 itemId;
+    Random* random = DriverMgr::GetRaceinfoRandom();
+    if (random->NextLimited(100) < 50) {
+        // custom item distr logic
+        bool isValid = false;
+        while (!isValid) {
+            isValid = true;
+            itemId = 0x21 + (random->NextLimited(60) / 4); // 0x21–0x2f, 0x23 is skipped
+            if (itemId >= DEATHNOTE_ULTIMATE) { // skip ult death note
+                itemId++;
+            }
+            if ((backwardsBTimer + worldTimer + frogTimer + oilTimer + driftTimer + mouseTimer > 0) 
+            && (itemId == WORLD || 
+                itemId == FORG || 
+                itemId == BACKWARDS_B || 
+                itemId == BABY_OIL || 
+                itemId == MOUSE ||
+                itemId == JOYCON)) isValid = false;
+        }
+    } else {
+        itemId = random->NextLimited(0x13);
+    }
+    for (int i = 0; i < 12; i++) {
+        Item::Manager::sInstance->players[i].inventory.ClearAll();
+        inventory[i][0] = itemId;
+    }
+}
 
 void CustomItemUseLogic(Item::PlayerObj& po, bool isRemote) {
     if (isNukes) {
@@ -921,18 +995,22 @@ void CustomItemUseLogic(Item::PlayerObj& po, bool isRemote) {
             UseCrook(po);
         } else if (po.itemPlayer->inventory.currentItemId == CRIMELORD) { // crime lord
             UseCrimeLord(po);
+        } else if (po.itemPlayer->inventory.currentItemId == MAILROOM) { // mailroom
+            UseMailroom(po, 3);
+        } else if (po.itemPlayer->inventory.currentItemId == GOLDEN_MAILROOM) { // golden mailroom
+            UseMailroom(po, 11);
+        } else if (po.itemPlayer->inventory.currentItemId == COMMUNIST) { // communist
+            UseCommunist(po);
         }
         
         OS::Report("%d items on use\n", po.itemPlayer->inventory.currentItemCount);
         po.itemPlayer->inventory.RemoveItems(1);
-        FillInvWithNextItem(&po.itemPlayer->inventory);
         return;
     }
-    po.isNotDragged = false;
+    // ** po.isNotDragged = false;
     //ItemId cur = po.itemPlayer->inventory.currentItemId;
     //if (cur == RED_SHELL || cur == GREEN_SHELL || cur == BANANA) po.isNotDragged = true;
     po.UseItem(isRemote);
-    FillInvWithNextItem(&po.itemPlayer->inventory);
 }
 
 kmCall(0x80795764,CustomItemUseLogic); // PlayerObj_UpdateRemote
@@ -964,6 +1042,8 @@ bool OverrideCapacity(ItemId id) {
     return Item::Manager::sInstance->IsThereCapacityForItem(id);
 }
 kmCall(0x807ba17c,OverrideCapacity);
+
+kmWrite32(0x80795E4C, 0x480000C8); // niche infinite loop fix
 
 }//namespace Race
 }//namespace Pulsar

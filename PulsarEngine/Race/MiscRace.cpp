@@ -104,10 +104,10 @@ kmBranch(0x807ae8ac, DraggableBlueShells);
 
 void SetFrameRate(GameScene& scene, u8 mode)
 {
-    FPS frameSetting = static_cast<FPS>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_RADIO_FPS));
-    if (frameSetting == FPS_30) {
+    ESettingsFps frameSetting = static_cast<ESettingsFps>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_E), Pulsar::SETTING_E_RADIO_FPS));
+    if (frameSetting == E_FPS_N_30_FPS) {
         mode = 1;
-    } else if (frameSetting == FPS_60) {
+    } else if (frameSetting == E_FPS_N_60_FPS) {
         mode = 0;
     }
     scene.SetFramerate(mode);

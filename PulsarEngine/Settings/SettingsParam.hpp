@@ -14,18 +14,16 @@ public:
     static const int userPageCount = 3;
     static const int pageCount = pulsarPageCount + userPageCount;
 
-    static const int maxRadioCount = 6; //per page, due to space
-    static const int maxScrollerCount = 5; //per page, due to space
+    static const int maxRadioCount = 6;
+    static const int maxScrollerCount = 5;
 
-    //Pulsar and User
     static u8 radioCount[pageCount];
     static u8 scrollerCount[pageCount];
     static u8 buttonsPerPagePerRow[pageCount][maxRadioCount];
     static u8 optionsPerPagePerScroller[pageCount][maxScrollerCount];
-
 };
 
-//Contains all the settings. 
+// Built-in Pulsar pages are fixed; JSON pages are appended as user pages.
 enum Type {
     SETTINGSTYPE_MENU,
     SETTINGSTYPE_RACE,
@@ -34,11 +32,10 @@ enum Type {
     SETTINGSTYPE_KO,
 };
 
-//If you want to add settings to your packs, they go in this enum, and GetUserSettingValue should be used to obtain the value of a given setting
 enum UserType {
-    SETTINGSTYPE_TEST,
-    SETTINGSTYPE_KOVS,
-    SETTINGSTYPE_TEST2
+    SETTINGSTYPE_E,
+    SETTINGSTYPE_KO_VS,
+    SETTINGSTYPE_ITEM
 };
 
 }//namespace Settings
@@ -58,7 +55,6 @@ enum RaceSettings {
     SETTINGRACE_RADIO_BATTLE,
     SETTINGRACE_RADIO_BLUES,
     SETTINGRACE_RADIO_SOM,
-
     SETTINGRACE_SCROLL_SOM = 0 + 6
 };
 
@@ -66,7 +62,6 @@ enum HostSettings {
     SETTINGHOST_RADIO_HOSTWINS = 0,
     SETTINGHOST_RADIO_CC = 1,
     SETTINGHOST_ALLOW_MIIHEADS = 2,
-
     SETTINGHOST_SCROLL_GP_RACES = 0 + 6
 };
 
@@ -83,253 +78,136 @@ enum KOSettings {
     SETTINGKO_FINAL = 1,
     SETTINGKO_KOPERRACE = 0 + 6,
     SETTINGKO_RACESPERKO = 1 + 6,
-
-};
-
-enum TestSettings {
-    SETTINGTEST_RADIO_FPS = 0,
-    SETTINGTEST_RADIO_RELITEM = 1,
-    SETTINGTEST_RADIO_NODRAG = 2,
-    SETTINGTEST_RADIO_CUSTOMITEM = 3,
-    SETTINGTEST_RADIO_DD_DRIFT = 4,
-    SETTINGTEST_SCROLL_LAPS = 0 + 6,
-    SETTINGTEST_SCROLL_MODE = 1 + 6,
-};
-
-enum KOVSSettings {
-    SETTINGTEST_RADIO_LAPSPERKO = 0,
-    SETTINGTEST_RADIO_NUMKOS = 1,
-    SETTINGTEST_SCROLL_GLAPS = 0 + 6,
-};
-
-enum Test2Settings {
-    SETTINGTEST_RADIO_A = 0,
-    SETTINGTEST_SCROLL_B = 0 + 6,
 };
 
 //MENU SETTINGS
-enum MenuSettingFastMenus {
-    MENUSETTING_FASTMENUS_DISABLED = 0x0,
-    MENUSETTING_FASTMENUS_ENABLED = 0x1
-};
-
-enum MenuSettingLayout {
-    MENUSETTING_LAYOUT_DEFAULT = 0x0,
-    MENUSETTING_LAYOUT_ALPHABETICAL = 0x1
-};
-
-enum MenuSettingMusic {
-    MENUSETTING_MUSIC_DEFAULT = 0x0,
-    MENUSETTING_MUSIC_DISABLE_ALL = 0x1,
-    MENUSETTING_MUSIC_DISABLE_RACE = 0x2
-};
-
-enum MenuSettingBoot {
-    MENUSETTING_BOOT_DISABLED,
-    MENUSETTING_BOOT_L1,
-    MENUSETTING_BOOT_L2,
-    MENUSETTING_BOOT_L3,
-    MENUSETTING_BOOT_L4
-};
+enum MenuSettingFastMenus { MENUSETTING_FASTMENUS_DISABLED = 0x0, MENUSETTING_FASTMENUS_ENABLED = 0x1 };
+enum MenuSettingLayout { MENUSETTING_LAYOUT_DEFAULT = 0x0, MENUSETTING_LAYOUT_ALPHABETICAL = 0x1 };
+enum MenuSettingMusic { MENUSETTING_MUSIC_DEFAULT = 0x0, MENUSETTING_MUSIC_DISABLE_ALL = 0x1, MENUSETTING_MUSIC_DISABLE_RACE = 0x2 };
+enum MenuSettingBoot { MENUSETTING_BOOT_DISABLED, MENUSETTING_BOOT_L1, MENUSETTING_BOOT_L2, MENUSETTING_BOOT_L3, MENUSETTING_BOOT_L4 };
 
 //RACE SETTINGS
-enum RaceSettingMII {
-    RACESETTING_MII_DISABLED = 0x0,
-    RACESETTING_MII_ENABLED = 0x1
-};
-
-enum RaceSettingSPEEDUP {
-    RACESETTING_SPEEDUP_DISABLED = 0x0,
-    RACESETTING_SPEEDUP_ENABLED = 0x1
-};
-
-enum RaceSettingBATTLE {
-    RACESETTING_BATTLE_GLITCH_DISABLED = 0x0,
-    RACESETTING_BATTLE_GLITCH_ENABLED = 0x1
-};
-
-enum RaceSettingBLUES {
-    RACESETTING_DRAGGABLE_BLUES_DISABLED = 0x0,
-    RACESETTING_DRAGGABLE_BLUES_ENABLED = 0x1
-};
-
-enum RaceSettingSOM {
-    RACESETTING_SOM_LEFT = 0x0,
-    RACESETTING_SOM_RIGHT = 0x1,
-    RACESETTING_SOM_DISABLED = 0x2
-};
-
-enum RaceSettingSOMDigits {
-    HOSTSETTING_SOM_DIGITS_0,
-    HOSTSETTING_SOM_DIGITS_1,
-    HOSTSETTING_SOM_DIGITS_2,
-    HOSTSETTING_SOM_DIGITS_3,
-};
+enum RaceSettingMII { RACESETTING_MII_DISABLED = 0x0, RACESETTING_MII_ENABLED = 0x1 };
+enum RaceSettingSPEEDUP { RACESETTING_SPEEDUP_DISABLED = 0x0, RACESETTING_SPEEDUP_ENABLED = 0x1 };
+enum RaceSettingBATTLE { RACESETTING_BATTLE_GLITCH_DISABLED = 0x0, RACESETTING_BATTLE_GLITCH_ENABLED = 0x1 };
+enum RaceSettingBLUES { RACESETTING_DRAGGABLE_BLUES_DISABLED = 0x0, RACESETTING_DRAGGABLE_BLUES_ENABLED = 0x1 };
+enum RaceSettingSOM { RACESETTING_SOM_LEFT = 0x0, RACESETTING_SOM_RIGHT = 0x1, RACESETTING_SOM_DISABLED = 0x2 };
+enum RaceSettingSOMDigits { HOSTSETTING_SOM_DIGITS_0, HOSTSETTING_SOM_DIGITS_1, HOSTSETTING_SOM_DIGITS_2, HOSTSETTING_SOM_DIGITS_3 };
 
 //HOST SETTINGS
-enum HostSettingHAW {
-    HOSTSETTING_HOSTWINS_DISABLED,
-    HOSTSETTING_HOSTWINS_ENABLED
+enum HostSettingHAW { HOSTSETTING_HOSTWINS_DISABLED, HOSTSETTING_HOSTWINS_ENABLED };
+enum HostSettingHostCC { HOSTSETTING_CC_NORMAL, HOSTSETTING_CC_150, HOSTSETTING_CC_100, HOSTSETTING_CC_MIRROR };
+enum HostSettingMiiHeads { HOSTSETTING_ALLOW_MIIHEADS_ENABLED, HOSTSETTING_ALLOW_MIIHEADS_DISABLED };
+enum HostSettingGPRACES { HOSTSETTING_GP_RACES_4, HOSTSETTING_GP_RACES_8, HOSTSETTING_GP_RACES_12, HOSTSETTING_GP_RACES_24, HOSTSETTING_GP_RACES_32, HOSTSETTING_GP_RACES_64, HOSTSETTING_GP_RACES_2 };
+
+//OTT SETTINGS
+enum OTTSettingOnline { OTTSETTING_ONLINE_DISABLED, OTTSETTING_ONLINE_NORMAL, OTTSETTING_ONLINE_FEATHER };
+enum OTTSettingOffline { OTTSETTING_OFFLINE_DISABLED, OTTSETTING_OFFLINE_NORMAL, OTTSETTING_OFFLINE_FEATHER };
+enum OTTSettingCombo { OTTSETTING_COMBO_DISABLED, OTTSETTING_COMBO_ENABLED };
+enum OTTSettingUMTs { OTTSETTING_UMTS_DISABLED, OTTSETTING_UMTS_ENABLED };
+
+//KO SETTINGS
+enum KOSettingEnabled { KOSETTING_DISABLED, KOSETTING_ENABLED };
+enum KOSettingFINAL { KOSETTING_FINAL_DISABLED, KOSETTING_FINAL_ALWAYS };
+enum KOSettingKOPerRace { KOSETTING_KOPERRACE_1, KOSETTING_KOPERRACE_2, KOSETTING_KOPERRACE_3, KOSETTING_KOPERRACE_4 };
+enum KOSettingRacesPerKO { KOSETTING_RACESPERKO_1, KOSETTING_RACESPERKO_2, KOSETTING_RACESPERKO_3, KOSETTING_RACESPERKO_4 };
+
+// JSON-generated user page settings and option values.
+enum ESettingsFps {
+    E_FPS_DEFAULT = 0,
+    E_FPS_N_30_FPS = 1,
+    E_FPS_N_60_FPS = 2,
+    E_FPS_UNUSED = 3
 };
 
-enum HostSettingHostCC {
-    HOSTSETTING_CC_NORMAL,
-    HOSTSETTING_CC_150,
-    HOSTSETTING_CC_100,
-    HOSTSETTING_CC_MIRROR
+enum ESettingsLaps {
+    E_LAPS_N_1 = 0,
+    E_LAPS_N_2 = 1,
+    E_LAPS_N_3 = 2,
+    E_LAPS_N_5 = 3,
+    E_LAPS_N_10 = 4,
+    E_LAPS_N_25 = 5,
+    E_LAPS_N_50 = 6,
+    E_LAPS_N_99 = 7
 };
 
-enum HostSettingMiiHeads {
-    HOSTSETTING_ALLOW_MIIHEADS_ENABLED,
-    HOSTSETTING_ALLOW_MIIHEADS_DISABLED
+enum ESettingsMode {
+    E_MODE_DEFAULT = 0,
+    E_MODE_KO_VS = 1,
+    E_MODE_FRF = 2,
+    E_MODE_SSS = 3,
+    E_MODE_BBB = 4
 };
 
-enum HostSettingGPRACES {
-    HOSTSETTING_GP_RACES_4,
-    HOSTSETTING_GP_RACES_8,
-    HOSTSETTING_GP_RACES_12,
-    HOSTSETTING_GP_RACES_24,
-    HOSTSETTING_GP_RACES_32,
-    HOSTSETTING_GP_RACES_64,
-    HOSTSETTING_GP_RACES_2,
-    //space for a 7th setting is available
+enum ESettingsCcIncrease {
+    E_CC_INCREASE_NONE = 0,
+    E_CC_INCREASE_N_1 = 1,
+    E_CC_INCREASE_N_5 = 2,
+    E_CC_INCREASE_N_10 = 3,
+    E_CC_INCREASE_N_25 = 4,
+    E_CC_INCREASE_N_50 = 5,
+    E_CC_INCREASE_N_100 = 6
 };
 
-//OTTSETTINGS
-enum OTTSettingOnline {
-    OTTSETTING_ONLINE_DISABLED,
-    OTTSETTING_ONLINE_NORMAL,
-    OTTSETTING_ONLINE_FEATHER,
+// E Settings page settings
+enum ESettings {
+    SETTING_E_RADIO_FPS = 0,
+    SETTING_E_SCROLL_LAPS = 6,
+    SETTING_E_SCROLL_MODE = 7,
+    SETTING_E_SCROLL_CC_INCREASE = 8
 };
 
-enum OTTSettingOffline {
-    OTTSETTING_OFFLINE_DISABLED,
-    OTTSETTING_OFFLINE_NORMAL,
-    OTTSETTING_OFFLINE_FEATHER,
+enum KoVsSettingsLapsPerKo {
+    KO_VS_LAPS_PER_KO_N_1 = 0,
+    KO_VS_LAPS_PER_KO_N_2 = 1,
+    KO_VS_LAPS_PER_KO_N_3 = 2,
+    KO_VS_LAPS_PER_KO_N_4 = 3
 };
 
-enum OTTSettingCombo {
-    OTTSETTING_COMBO_DISABLED,
-    OTTSETTING_COMBO_ENABLED
+enum KoVsSettingsKos {
+    KO_VS_KOS_N_1 = 0,
+    KO_VS_KOS_N_2 = 1,
+    KO_VS_KOS_N_3 = 2,
+    KO_VS_KOS_N_4 = 3
 };
 
-enum OTTSettingUMTs {
-    OTTSETTING_UMTS_DISABLED,
-    OTTSETTING_UMTS_ENABLED
+enum KoVsSettingsGraceLaps {
+    KO_VS_GRACE_LAPS_NONE = 0,
+    KO_VS_GRACE_LAPS_N_1 = 1,
+    KO_VS_GRACE_LAPS_N_2 = 2,
+    KO_VS_GRACE_LAPS_N_3 = 3,
+    KO_VS_GRACE_LAPS_N_4 = 4
 };
 
-//KOSETTINGS
-enum KOSettingEnabled {
-    KOSETTING_DISABLED,
-    KOSETTING_ENABLED,
-};
-enum KOSettingFINAL {
-    KOSETTING_FINAL_DISABLED,
-    KOSETTING_FINAL_ALWAYS,
-};
-enum KOSettingKOPerRace {
-    KOSETTING_KOPERRACE_1,
-    KOSETTING_KOPERRACE_2,
-    KOSETTING_KOPERRACE_3,
-    KOSETTING_KOPERRACE_4
+// KO VS Settings page settings
+enum KoVsSettings {
+    SETTING_KO_VS_RADIO_LAPS_PER_KO = 0,
+    SETTING_KO_VS_RADIO_KOS = 1,
+    SETTING_KO_VS_SCROLL_GRACE_LAPS = 6
 };
 
-enum KOSettingRacesPerKO {
-    KOSETTING_RACESPERKO_1,
-    KOSETTING_RACESPERKO_2,
-    KOSETTING_RACESPERKO_3,
-    KOSETTING_RACESPERKO_4
-};
-//KOSETTINGS
-
-//Test Settings
-enum FPS {
-    FPS_DEFAULT,
-    FPS_30,
-    FPS_60,
+enum ItemSettingsRelativeItems {
+    ITEM_RELATIVE_ITEMS_DISABLED = 0,
+    ITEM_RELATIVE_ITEMS_ENABLED = 1
 };
 
-enum RelItem {
-    RELITEM_DISABLED,
-    RELITEM_ENABLED,
+enum ItemSettingsNoDragging {
+    ITEM_NO_DRAGGING_DISABLED = 0,
+    ITEM_NO_DRAGGING_ENABLED = 1
 };
 
-enum NoDrag {
-    NODRAG_DISABLED,
-    NODRAG_ENABLED,
+enum ItemSettingsCustomItems {
+    ITEM_CUSTOM_ITEMS_DISABLED = 0,
+    ITEM_CUSTOM_ITEMS_ENABLED = 1
 };
 
-enum CustomItem {
-    CUSTOMITEM_DISABLED,
-    CUSTOMITEM_ENABLED,
-};
-
-enum DDDrift {
-    DD_DRIFT_ENABLED,
-    DD_DRIFT_DISABLED,
-};
-
-enum Laps {
-    LAPS_DEFUALT,
-    LAPS_ONE,
-    LAPS_TWO,
-    LAPS_THREE,
-    LAPS_FOUR,
-    LAPS_FIVE,
-    LAPS_SIX,
-    LAPS_SEVEN,
-    LAPS_EIGHT,
-    LAPS_NINE,
-};
-
-enum Mode {
-    MODE_DEFAULT,
-    MODE_KO,
-    MODE_FR_FRENZY,
-    MODE_SUPERSONIC,
-    MODE_NUKES,
-    MODE_HOT_POTATO
-};
-
-//KOVS Settings
-enum GLaps {
-    GLAPS_0,
-    GLAPS_1,
-    GLAPS_2,
-    GLAPS_3,
-    GLAPS_4,
-};
-
-enum LapsPerKO {
-    LAPSPERKO_1 = 1,
-    LAPSPERKO_2 = 2,
-    LAPSPERKO_3 = 3,
-    LAPSPERKO_4 = 4,
-};
-
-enum NumKOs {
-    NUMKOS_1 = 1,
-    NUMKOS_2 = 2,
-    NUMKOS_3 = 3,
-    NUMKOS_4 = 4,
-};
-
-//Test Settings
-enum CCIncrease {
-    CCI_1,
-    CCI_2,
-    CCI_5,
-    CCI_50,
-    CCI_100
-};
-
-enum Chaos {
-    CHAOS_DISABLED,
-    CHAOS_ENABLED,
+// Item Settings page settings
+enum ItemSettings {
+    SETTING_ITEM_RADIO_RELATIVE_ITEMS = 0,
+    SETTING_ITEM_RADIO_NO_DRAGGING = 1,
+    SETTING_ITEM_RADIO_CUSTOM_ITEMS = 2
 };
 
 }//namespace Pulsar
-
-
 
 #endif

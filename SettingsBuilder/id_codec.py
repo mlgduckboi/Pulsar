@@ -27,9 +27,9 @@ All settings-page IDs are 5 digits: PPBBB
                                     instead of computing it.
 
   Page title / description block uses a DIFFERENT prefix (62f):
-    Title          : 62f0{page}      (1-indexed)
+    Short title    : 62f0{page}      (1-indexed)
     Description    : 62f1{page}      (1-indexed)
-    Title (dupe)   : 62f2{page-1}    (0-indexed!! matches source data)
+    Full title     : 62f2{page-1}    (0-indexed!! matches source data)
 
 Note: "62f01" etc. are shown here as strings because of the literal
 'f' in the middle of the ID (not a real hex digit, just how the sheet
@@ -39,7 +39,7 @@ names them) -- we keep them as strings throughout.
 
 import json
 
-
+                                                                                                                
 def page_prefix(page: int) -> int:
     """Return the 5-digit base (e.g. page 1 -> 63000) for a page number."""
     return 63000 + (page - 1) * 1000
@@ -100,9 +100,11 @@ def encode_page(page_obj: dict) -> dict:
 
     title = page_obj.get("title")
     if title:
-        out[id_title(page)] = title.get("text", "")
-        if "dupe" in title:
-            out[id_title_dupe(page)] = title["dupe"]
+        # "text" is the full page name; "short" is the compact page name.
+        if title.get("text") is not None:
+            out[id_title_dupe(page)] = title["text"]
+        if title.get("short") is not None:
+            out[id_title(page)] = title["short"]
     if page_obj.get("desc"):
         out[id_desc(page)] = page_obj["desc"]
 

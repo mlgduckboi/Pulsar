@@ -79,6 +79,7 @@ def main():
         cwd=settings_builder,
     )
     run([py, "gen_settings_param.py"], cwd=settings_builder)
+    run([py, "gen_settings_param_hpp.py"], cwd=settings_builder)
 
     # 3. Back to parent (ROOT) and run BuildPulsar.bat
     print("\n=== Running BuildPulsar.bat ===")
@@ -90,6 +91,10 @@ def main():
     copy_file(settings_builder / "Config.pul", pack_build / "sigma" / "Binaries")
     copy_file(
         settings_builder / "SettingsParam.cpp",
+        ROOT / "PulsarEngine" / "Settings",
+    )
+    copy_file(
+        settings_builder / "SettingsParam.hpp",
         ROOT / "PulsarEngine" / "Settings",
     )
 

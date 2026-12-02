@@ -10,7 +10,6 @@ BuildCode.bat
 /testing
 /resources
 /tools
-/packTemplate/*
 /releases
 /.vscode
 /compiler

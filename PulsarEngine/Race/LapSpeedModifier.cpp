@@ -15,25 +15,26 @@ namespace Race {
 
 RaceinfoPlayer* LoadCustomLapCount(RaceinfoPlayer* player, u8 id) {
     u8 lapCount = KMP::Manager::sInstance->stgiSection->holdersArray[0]->raw->lapCount;
-    Laps lapSetting = static_cast<Laps>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_SCROLL_LAPS));
-    Mode mode = static_cast<Mode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_SCROLL_MODE));
+    ESettingsLaps lapSetting = static_cast<ESettingsLaps>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_E), Pulsar::SETTING_E_SCROLL_LAPS));
+    ESettingsMode mode = static_cast<ESettingsMode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_E), Pulsar::SETTING_E_SCROLL_MODE));
     RacedataSettings& settings = Racedata::sInstance->racesScenario.settings;
     if (settings.gamemode == MODE_VS_RACE) {
         OS::Report("Versus detected!\n");
-        if (mode == MODE_KO) {
+        if (mode == E_MODE_KO_VS) {
             OS::Report("KO VS Mode!\n");
-            numKOs = 1 + Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_KOVS), Pulsar::SETTINGTEST_RADIO_NUMKOS);
-            lapsPerKO = 1 + Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_KOVS), Pulsar::SETTINGTEST_RADIO_LAPSPERKO);
-            graceLaps = Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_KOVS), Pulsar::SETTINGTEST_SCROLL_GLAPS);
+            numKOs = 1 + Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_KO_VS), Pulsar::SETTING_KO_VS_RADIO_KOS);
+            lapsPerKO = 1 + Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_KO_VS), Pulsar::SETTING_KO_VS_RADIO_LAPS_PER_KO);
+            graceLaps = Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_KO_VS), Pulsar::SETTING_KO_VS_SCROLL_GRACE_LAPS);
             OS::Report("KO VS Mode! nKOs: %d, LPE: %d, glaps: %d\n", numKOs, lapsPerKO, graceLaps);
             totalLaps = graceLaps + ((12 / numKOs) * lapsPerKO);
             lapCount = totalLaps;
-        } else if (mode == MODE_FR_FRENZY) {
+        } else if (mode == E_MODE_FRF) {
             OS::Report("Frontrun Frenzy!\n");
             lapCount = 8; //TODO: make laps infinite
         } else if (int(lapSetting) > 0) {
+            u8 lap_nums[] = {1, 2, 3, 5, 10, 25, 50, 99};
 	        OS::Report("Custom lap VS!\n");
-            lapCount = static_cast<u8>(lapSetting);
+            lapCount = lap_nums[int(lapSetting)];
         }
     }
     OS::Report("Laps: %d\n", lapCount);
