@@ -81,9 +81,9 @@ def main():
     run([py, "gen_settings_param.py"], cwd=settings_builder)
     run([py, "gen_settings_param_hpp.py"], cwd=settings_builder)
 
-    # 3. Back to parent (ROOT) and run BuildPulsar.bat
-    print("\n=== Running BuildPulsar.bat ===")
-    run(["BuildPulsar.bat"], cwd=ROOT)
+    # 3. Back to parent (ROOT) and run build_binary.py
+    print("\n=== Running build_binary.py ===")
+    run([py, "build_binary.py"], cwd=ROOT)
 
     # 4. Copy build outputs
     print("\n=== Copying build outputs ===")

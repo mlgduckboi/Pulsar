@@ -98,22 +98,36 @@ void RampUpSpeed(RaceinfoPlayer &raceInfoPlayer) {
 }
 
 void EndLapHook(RaceinfoPlayer raceInfoPlayer) {
-    OS::Report("super? %d\n", isSupersonic);
-    RampUpSpeed(raceInfoPlayer);
+    int lapsSinceGrace = raceInfoPlayer.currentLap - graceLaps;
+    int isElimLap = lapsSinceGrace % lapsPerKO == 0;
+    int elimRound = lapsSinceGrace / lapsPerKO;
+    int safePosition = 12 - elimRound * numKOs;
     //OS::Report("finished lap %d in place %d, with completion %f\n", raceInfoPlayer.currentLap, raceInfoPlayer.position, raceInfoPlayer.raceCompletion);
     //Mode mode = static_cast<Mode>(Pulsar::Settings::Mgr::Get().GetUserSettingValue(static_cast<Pulsar::Settings::UserType>(Pulsar::Settings::SETTINGSTYPE_TEST), Pulsar::SETTINGTEST_SCROLL_MODE));
-    if (isKOmode && ((raceInfoPlayer.currentLap - graceLaps) % lapsPerKO == 0) && (raceInfoPlayer.position > (12 - ((raceInfoPlayer.currentLap - graceLaps) / lapsPerKO) * numKOs))) {
+    if (isKOmode && isElimLap && raceInfoPlayer.position > safePosition) {
         /*raceInfoPlayer.raceFinishTime->minutes = 60 + raceInfoPlayer.position;
 	    raceInfoPlayer.raceFinishTime->seconds = 0;
 	    raceInfoPlayer.raceFinishTime->milliseconds = 0;*/
+
+        // stop elim animation if last lap
         if (raceInfoPlayer.position > numKOs) {
             raceInfoPlayer.EndRace(*raceInfoPlayer.raceFinishTime, true, 0);
             raceInfoPlayer.Vanish();
             OS::Report("position %d less than %d", raceInfoPlayer.position, numKOs);
             OS::Report("player %d ko'd\n", raceInfoPlayer.id);
+
+            // if you are second to last elimination, elim last player
+            if (numKOs - (raceInfoPlayer.position - safePosition) == 1) {
+                Raceinfo* ri = Raceinfo::sInstance;
+                RaceinfoPlayer* lastPlayer = ri->players[ri->playerIdInEachPosition[raceInfoPlayer.position]];
+                lastPlayer->EndRace(*lastPlayer->raceFinishTime, true, 0);
+                lastPlayer->Vanish();
+                OS::Report("player %d ko'd\n", lastPlayer->id);
+            }
             return;
         }
     }
+    RampUpSpeed(raceInfoPlayer);
     raceInfoPlayer.EndLap(); // TODO: remove lap noise for fr frenzy
 }
 
