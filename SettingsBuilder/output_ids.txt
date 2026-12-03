@@ -27,11 +27,11 @@
   17e8	= Connect to Wiimmfi?
   17ea	= Connect to Wiimmfi?
   1a3c	= You do not have a Friend Code.\n\nA Friend Code is a 12-digit number that\nis automatically assigned to you the\nfirst time you connect to Wiimmfi.\n\nFor more information, please refer to\nthe Mario Kart Wii Instruction Booklet.
-  1c53	= Mario Kart Wii can show your country flag\nand region in the following places:\n\nãƒ»as a globe position in Wiimmfi mode\nãƒ»in your ghost data\n\nIf you choose to make this information\navailable, it will be sent to other\nplayers when playing via Wiimmfi.
+  1c53	= Mario Kart Wii can show your country flag\nand region in the following places:\n\n・as a globe position in Wiimmfi mode\n・in your ghost data\n\nIf you choose to make this information\navailable, it will be sent to other\nplayers when playing via Wiimmfi.
   1c54	= Do you want to display your country\nflag and region on Wiimmfi?\n
   1c57	= You have chosen to display your\ncountry flag and region on Wiimmfi.
   1c58	= You have chosen not to display your\ncountry flag and region on Wiimmfi.
-  1ce9	= When you play Mario Kart Wii via\nWiimmfi, the following data will\nautomatically be sent to Wiimmfi:\n\nãƒ»your Mii and nickname\nãƒ»your records and ghost data\n\nThis data may also be shared with\nother players on Wiimmfi.
+  1ce9	= When you play Mario Kart Wii via\nWiimmfi, the following data will\nautomatically be sent to Wiimmfi:\n\n・your Mii and nickname\n・your records and ghost data\n\nThis data may also be shared with\nother players on Wiimmfi.
   1cea	= Will you allow game data\nto be sent to Wiimmfi?
   1d4d	= Miis created by other players\nmay be displayed during races\nand battles, in ranking data\nand other places on Wiimmfi.\n\nYou can choose to allow these Miis to\nbe displayed as they are, or to replace\nthem with Miis created by Nintendo.
   1f4b  = Congratulations!\nYou have unlocked the {CC}cc\nGrand Prix (karts and bikes)!

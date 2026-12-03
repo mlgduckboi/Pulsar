@@ -91,20 +91,20 @@ def main():
     parser.add_argument("--config", required=True, type=Path, help="Existing config.pul to modify")
     parser.add_argument("--bmg", required=True, type=Path, help="New bmg.txt to apply (wbmgt text format)")
     parser.add_argument("--output", required=True, type=Path, help="Path to write the new config.pul")
-    parser.add_argument(
-        "--wbmgt",
-        default=Path('..\\tools\\wiims\\bin\\wbmgt.exe'),
-        type=Path,
-        help="Path to the wbmgt executable (default: tools/wbmgt.exe)",
-    )
+    #parser.add_argument(
+    #    "--wbmgt",
+    #    default=Path('..\\tools\\wiims\\bin\\wbmgt.exe'),
+    #    type=Path,
+    #    help="Path to the wbmgt executable (default: tools/wbmgt.exe)",
+    #)
     args = parser.parse_args()
 
     if not args.config.exists():
         sys.exit(f"config.pul not found: {args.config}")
     if not args.bmg.exists():
         sys.exit(f"bmg.txt not found: {args.bmg}")
-    if not args.wbmgt.exists():
-        sys.exit(f"wbmgt not found: {args.wbmgt} (pass --wbmgt to point at it)")
+    #if not args.wbmgt.exists():
+    #    sys.exit(f"wbmgt not found: {args.wbmgt} (pass --wbmgt to point at it)")
 
     data = args.config.read_bytes()
     version, offset_to_bmg = read_config_header(data)
@@ -115,7 +115,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         new_bmg_path = Path(tmp) / "new_bmg.bin"
-        new_bmg_bytes = encode_bmg(args.wbmgt, args.bmg, new_bmg_path)
+        new_bmg_bytes = encode_bmg(None, args.bmg, new_bmg_path)
 
     if new_bmg_bytes[0:8] != BMG_MAGIC:
         sys.exit("wbmgt produced output that doesn't look like a valid BMG file (bad magic).")
