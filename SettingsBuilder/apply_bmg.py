@@ -71,7 +71,7 @@ def read_bmg_blob_size(data: bytes, offset_to_bmg: int) -> int:
 
 
 def encode_bmg(wbmgt_path: Path, bmg_txt: Path, dest_bin: Path) -> bytes:
-    cmd = [str(wbmgt_path), "encode", str(bmg_txt), "--dest", str(dest_bin), "-o"]
+    cmd = ["wbmgt", "encode", str(bmg_txt), "--dest", str(dest_bin), "-o"]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0 or not dest_bin.exists():
         sys.exit(
